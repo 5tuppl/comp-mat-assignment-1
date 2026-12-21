@@ -18,33 +18,24 @@ def f4(x): return math.atan(x - 3)
 def df4(x): return 1 / (1 + (x - 3) * (x - 3))
 
 
-def bisection(f, a, b):
-    fa, fb = f(a), f(b)
-    if fa == 0:
-        return a, 0, None, 0.0, "converged"
-    if fb == 0:
-        return b, 0, None, 0.0, "converged"
-    if (fa > 0) == (fb > 0):
-        return None, 0, None, None, "no_bracket"
-
-    prev = None
+def secant(f, x0, x1):
+    f0, f1_val = f(x0), f(x1)
+    step = None
     for i in range(1, MAX_ITER + 1):
-        c = (a + b) / 2
-        step = None if prev is None else abs(c - prev)
-        if not math.isfinite(c):
-            return c, i, step, None, "diverged"
-        fc = f(c)
-        if abs(c) > LIMIT:
-            return c, i, step, abs(fc), "diverged"
-        if fc == 0 or (step is not None and step < TOL):
-            return c, i, step, abs(fc), "converged"
-        if (fa > 0) != (fc > 0):
-            b, fb = c, fc
-        else:
-            a, fa = c, fc
-        prev = c
+        if f1_val == f0:
+            return x1, i - 1, step, abs(f1_val), "failed"
+        x2 = x1 - f1_val * (x1 - x0) / (f1_val - f0)
+        step = abs(x2 - x1)
+        if not math.isfinite(x2):
+            return x2, i, step, None, "diverged"
+        f2_val = f(x2)
+        if abs(x2) > LIMIT:
+            return x2, i, step, abs(f2_val), "diverged"
+        if f2_val == 0 or step < TOL:
+            return x2, i, step, abs(f2_val), "converged"
+        x0, f0, x1, f1_val = x1, f1_val, x2, f2_val
 
-    return c, MAX_ITER, step, abs(fc), "max_iter"
+    return x1, MAX_ITER, step, abs(f1_val), "max_iter"
 
 
 def newton(f, df, x0):
@@ -92,5 +83,5 @@ problems = [
 ]
 
 for name, f, df, a, b, x0 in problems:
-    show(name, "Bisection", bisection(f, a, b))
+    show(name, "Secant", secant(f, a, b))
     show(name, "Newton", newton(f, df, x0))
