@@ -159,7 +159,7 @@
 // ==================== SECTION 1 ====================
 = 1. Experimental Setup and Problem Set C
 
-We implemented six classical root-finding algorithms from scratch in Python (`methods.py`, `problems.py`, `main.py`, and the self-contained notebook `Assignment1_T3.ipynb`), using library solvers (`numpy.roots` and `scipy.optimize.brentq`) solely for post-hoc verification (`verify.py`). Every analytical derivative $f'(x)$ was differentiated by hand and cross-checked against centered finite differences.
+We implemented all six root-finding algorithms from scratch in Python (`methods.py`, `problems.py`, `main.py`, `Assignment1_T3.ipynb`) alongside each member's standalone implementations (`newton_secant.py`, `A1_Problems_FPnMm.py`, and C++ `main.cpp`), using library solvers (`numpy.roots`, `scipy.optimize.brentq`) solely for post-hoc verification (`verify.py`). Every analytical derivative $f'(x)$ was differentiated by hand and cross-checked against centered finite differences.
 
 All six methods were evaluated on the four equations of *Set C* (24 standard runs), plus one extra run of Müller's method on P1 with starting triplet $(4, 5, 6)$, yielding 25 recorded runs in `results/set_C/results.csv`. Table 1 summarises the test problems and starting inputs.
 

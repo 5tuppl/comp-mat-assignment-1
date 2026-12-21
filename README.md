@@ -13,6 +13,8 @@ Problem Set: Set C | Research Pair: T3 (Fixed-Point / Newton)
 - `Assignment1_T3.ipynb`: Colab notebook for Set C
 - `results/set_C/`: `results.csv`, `iterations.csv`, `summary.md`, and log plots `P1.png`–`P4.png`
 - `report/`: Typst report source (`report.typ`), T3 diagrams (`generate_diagrams.py`), and PDF (`Assignment1_Report_MCS2501_T3_SetC.pdf`)
+- `presentation/`: 4-slide Typst source (`slides.typ`) and PDF (`Assignment1_slides.pdf`)
+- `submission/`: ready-to-upload Moodle files (`Assignment1_report.pdf`, `Assignment1_slides.pdf`, `Assignment1_code.zip`, `results.csv`)
 
 ## Usage
 
