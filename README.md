@@ -1,28 +1,22 @@
 # comp-mat-assignment-1
 
-**Computational Mathematics — Assignment 1: Finding Roots Numerically**  
-**Team:** `MCS-2501 T3` (Yerali Agibayev, Alexander Bolotin, Aldiyar Appaz)  
-**Problem Set:** `Set C` · **Research Pair:** `T3` (Fixed-Point Iteration / Newton–Raphson)
+Computational Mathematics, Assignment 1 (Set C, Team MCS-2501 T3).
 
-Six classical root-finding methods implemented from scratch in Python (Bisection, False Position, Fixed-Point, Secant, Newton–Raphson, and Müller's method with complex arithmetic), evaluated across P1–P4 plus the extra Müller start on P1 (25 runs per set).
+Implements six root-finding methods (Bisection, False Position, Fixed-Point, Secant, Newton-Raphson, and Muller) and runs all 25 Set C experiments (P1-P4 plus the extra Muller start on P1).
 
-## Quick Start
+## Files
+
+- `methods.py`: root-finding methods and stopping rules
+- `problems.py`: Set C equations (P1-P4), derivatives, fixed-point functions, and starting values
+- `main.py`: runs all 25 Set C experiments and writes CSV outputs
+- `verify.py`: checks `results/set_C/results.csv` against `numpy`/`scipy`
+- `Assignment1_T3.ipynb`: notebook version for Set C
+- `results/set_C/results.csv`: final results for the 25 Set C runs
+- `results/set_C/iterations.csv`: iteration log for the 25 Set C runs
+
+## Usage
 
 ```bash
-python3 main.py C                          # run Set C (omit letter to run sets A–F)
-python3 verify.py                          # verify against numpy/scipy (checking only)
-python3 report/generate_diagrams.py        # regenerate T3 geometric diagrams
-typst compile --root . report/report.typ report/Assignment1_Report_MCS2501_T3_SetC.pdf
+python3 main.py
+python3 verify.py
 ```
-
-## Repository Layout
-
-- `methods.py` — from-scratch implementations of all six methods and shared stopping rules
-- `problems.py` — equations P1–P4, hand-worked derivatives, fixed-point maps, and starting values (sets A–F)
-- `main.py` — experiment runner generating `results.csv`, `iterations.csv`, `summary.md`, and log step-size plots
-- `verify.py` — post-hoc verification against `numpy.roots`, `scipy.optimize.brentq`, and centered finite differences
-- `Assignment1_T3.ipynb` — self-contained Colab notebook for Set C / Pair T3
-- `results/set_X/` — per-set outputs (`results.csv`, `iterations.csv`, `summary.md`, `P1.png`–`P4.png`)
-- `report/` — Typst report source (`report.typ`), custom T3 geometric diagrams (`generate_diagrams.py`), and compiled PDF (`Assignment1_Report_MCS2501_T3_SetC.pdf`)
-
-Dependencies: `matplotlib` (plotting & diagrams), `numpy` and `scipy` (`verify.py` only), `typst` (recompiling the PDF).

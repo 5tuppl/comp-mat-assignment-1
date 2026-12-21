@@ -1,15 +1,3 @@
-"""Six root-finding methods, written from scratch (no library root solvers).
-
-Every method returns a Run:
-    status  converged | max_iter | diverged | failed | no_bracket
-    history one Step per newly computed approximation (starting values excluded)
-
-Rules from the assignment:
-    * stop at an exact zero, or when |x_n - x_(n-1)| < 1e-9
-    * bracketing methods compare successive trial points, from the 2nd trial on
-    * at most 200 updates
-    * diverged: nonfinite iterate or |x_n| > 1e12;  failed: division by zero
-"""
 import cmath
 from dataclasses import dataclass, field
 
@@ -20,18 +8,18 @@ BIG = 1e12
 
 @dataclass
 class Step:
-    n: int          # iteration number, starting at 1
-    used: str       # the values this update started from
-    x: complex      # the new approximation x_n
-    step: float     # |x_n - x_(n-1)|, None if unavailable
-    residual: float  # |f(x_n)|, None if x_n is nonfinite
+    n: int
+    used: str
+    x: complex
+    step: float
+    residual: float
 
 
 @dataclass
 class Run:
     status: str = ""
     history: list = field(default_factory=list)
-    x: complex = None         # final approximation
+    x: complex = None
     residual: float = None
     note: str = ""
 
@@ -45,10 +33,6 @@ class Run:
 
 
 def record(run, f, x, previous, used):
-    """Store the new approximation x and apply the stopping rules.
-
-    Returns f(x). run.status becomes non-empty when the method must stop.
-    """
     step = None if previous is None else abs(x - previous)
     run.x = x
     if not cmath.isfinite(x):
@@ -68,56 +52,45 @@ def record(run, f, x, previous, used):
 
 
 def fail(run, f, x, note):
-    """Division by zero: keep the last available approximation."""
     run.status, run.note, run.x, run.residual = "failed", note, x, abs(f(x))
     return run
 
 
-# ---------------------------------------------------------------- bracketing
-
 def bracketing(f, a, b, trial_point):
-    """Shared loop for bisection and false position; only trial_point differs."""
     run = Run()
     fa, fb = f(a), f(b)
-    for end, f_end in ((a, fa), (b, fb)):       # 1. accept an endpoint root
+    for end, f_end in ((a, fa), (b, fb)):
         if f_end == 0:
             run.status, run.x, run.residual = "converged", end, 0.0
             run.note = "endpoint root"
             return run
-    if (fa > 0) == (fb > 0):                    # 2. the signs must differ
+    if (fa > 0) == (fb > 0):
         run.status = "no_bracket"
         return run
 
-    previous = None                             # no step for the first trial
+    previous = None
     while not run.status:
-        c = trial_point(a, b, fa, fb)           # 3. new trial point
+        c = trial_point(a, b, fa, fb)
         fc = record(run, f, c, previous, f"a={a!r}; b={b!r}")
         if run.status:
             break
-        if (fa > 0) != (fc > 0):                # 4. keep the sign change
-            b, fb = c, fc                       #    root is in [a, c]
+        if (fa > 0) != (fc > 0):
+            b, fb = c, fc
         else:
-            a, fa = c, fc                       #    root is in [c, b]
+            a, fa = c, fc
         previous = c
     return run
 
 
 def bisection(f, a, b):
-    """c = (a + b)/2, the midpoint."""
     return bracketing(f, a, b, lambda a, b, fa, fb: (a + b) / 2)
 
 
 def false_position(f, a, b):
-    """c = where the chord through (a, f(a)) and (b, f(b)) crosses zero."""
-    # fa and fb always have opposite signs, so fb - fa is never zero
-    return bracketing(f, a, b,
-                      lambda a, b, fa, fb: b - fb * (b - a) / (fb - fa))
+    return bracketing(f, a, b, lambda a, b, fa, fb: b - fb * (b - a) / (fb - fa))
 
-
-# --------------------------------------------------------------------- open
 
 def fixed_point(f, g, x0):
-    """x_(n+1) = g(x_n)"""
     run, x = Run(), x0
     while not run.status:
         x_new = g(x)
@@ -127,7 +100,6 @@ def fixed_point(f, g, x0):
 
 
 def newton(f, df, x0):
-    """x_(n+1) = x_n - f(x_n)/f'(x_n): the zero of the tangent line at x_n."""
     run, x = Run(), x0
     fx = f(x)
     if fx == 0:
@@ -144,7 +116,6 @@ def newton(f, df, x0):
 
 
 def secant(f, x0, x1):
-    """Newton with f' replaced by the slope through the last two points."""
     run = Run()
     f0, f1 = f(x0), f(x1)
     while not run.status:
@@ -157,7 +128,6 @@ def secant(f, x0, x1):
 
 
 def muller(f, x0, x1, x2):
-    """Zero, nearest to x2, of the parabola through the last three points."""
     run = Run()
     x0, x1, x2 = complex(x0), complex(x1), complex(x2)
     f0, f1, f2 = f(x0), f(x1), f(x2)
@@ -166,12 +136,10 @@ def muller(f, x0, x1, x2):
         if h1 == 0 or h2 == 0 or h1 + h2 == 0:
             return fail(run, f, x2, "two of the three points coincide")
         d1, d2 = (f1 - f0) / h1, (f2 - f1) / h2
-        # parabola: A (x - x2)^2 + B (x - x2) + C
         A = (d2 - d1) / (h2 + h1)
         B = A * h2 + d2
         C = f2
         root = cmath.sqrt(B * B - 4 * A * C)
-        # larger denominator = smaller move away from x2
         den = B + root if abs(B + root) >= abs(B - root) else B - root
         if den == 0:
             return fail(run, f, x2, "zero denominator")
